@@ -1,0 +1,6 @@
+source,personnes,pct_trompe,ecart_type,pct_trompe_connait,pct_trompe_ne_connait_pas
+niveau0_vae,10,40.0,17.6,40.0,40.0
+niveau1_gan_R1,10,29.0,18.5,30.0,28.9
+niveau2_ddim50_w2,10,37.0,12.5,20.0,38.9
+niveau3_ddim50_w2,10,39.0,15.2,40.0,38.9
+niveau3long_ddim50_w2,10,51.0,15.2,60.0,50.0

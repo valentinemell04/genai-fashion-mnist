@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de thème – Projet IA générative – Mellone & Jouini</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.32; color: #1f2937; margin: 0; }
+  header { border-left: 5px solid #b5306b; padding: 2px 0 2px 10px; margin-bottom: 8px; }
+  .kicker { color: #b5306b; font-weight: 700; font-size: 8pt; letter-spacing: .05em; }
+  h1 { font-size: 16pt; margin: 1px 0 1px; }
+  .meta { color: #4b5563; font-size: 9pt; }
+  h2 { font-size: 10.5pt; color: #b5306b; margin: 9px 0 3px; }
+  p { margin: 2px 0; }
+  ul { margin: 2px 0; padding-left: 16px; }
+  li { margin: 1px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-top: 3px; }
+  th { background: #273142; color: #fff; text-align: left; padding: 3px 6px; font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  td { border-bottom: 1px solid #d6dde5; padding: 3px 6px; vertical-align: top; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box { background: #eef2f6; border-radius: 6px; padding: 6px 9px; }
+  .goal { background: #f9e7ef; border-radius: 6px; padding: 6px 9px; }
+  b { color: #111827; }
+  .small { font-size: 8.5pt; color: #4b5563; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">IA GÉNÉRATIVE · DATA&amp;IA APP · FICHE DE THÈME</div>
+  <h1>« Habille-moi » : générer des vêtements par classe, du VAE à la diffusion latente</h1>
+  <div class="meta"><b>Équipe :</b> Valentine Mellone et Adam Jouini · <b>Parcours :</b> Image · Enseignant : Dr Issam Falih</div>
+</header>
+
+<h2>1. Thème et utilisateur visé</h2>
+<p>On veut un générateur qui, à partir d'une <b>classe de vêtement</b> (« bottine », « sac »…), produit de nouvelles images de ce vêtement.
+<b>Utilisateur visé :</b> un data scientist d'une boutique en ligne qui manque d'images pour certaines catégories et veut des
+<b>images de synthèse</b> pour tester ou compléter un classifieur de produits. On compare quatre générateurs sur exactement le même protocole
+pour savoir lequel vaut son coût de calcul.</p>
+
+<div class="grid">
+<div>
+<h2>2. Données</h2>
+<ul>
+  <li><b>Source :</b> Fashion-MNIST (Zalando Research), chargé avec <code>torchvision.datasets.FashionMNIST</code>.</li>
+  <li><b>Licence :</b> MIT. Aucune donnée personnelle.</li>
+  <li><b>Taille :</b> 70 000 images en niveaux de gris, 28×28, 10 classes équilibrées (60 000 train / 10 000 test).</li>
+  <li><b>Ce qu'on utilise :</b> les 10 classes, <b>3 000 images par classe</b> (30 000 en entraînement), complétées en <b>32×32</b> (2 pixels de marge) pour tous les niveaux. Si un niveau dépasse 30 min sur CPU, on réduit le nombre d'images pour <b>tous</b> les niveaux.</li>
+</ul>
+</div>
+<div>
+<h2>3. Trois conditions de génération</h2>
+<table>
+  <tr><th>Condition</th><th>Pourquoi elle est intéressante</th></tr>
+  <tr><td><b>« Pantalon »</b></td><td>forme simple et très reconnaissable : le cas facile, tous les niveaux devraient réussir.</td></tr>
+  <tr><td><b>« Chemise »</b></td><td>le cas difficile : souvent confondue avec T-shirt, pull et manteau, même par un classifieur.</td></tr>
+  <tr><td><b>« Sac »</b></td><td>formes très variées (anses, pochettes) : teste la <b>diversité</b> et l'effondrement de mode du GAN.</td></tr>
+</table>
+<p class="small">Pour chaque niveau : une grille de 16 images par condition, avec les mêmes graines.</p>
+</div>
+</div>
+
+<h2>4. Les quatre niveaux et le protocole</h2>
+<table>
+  <tr><th style="width:21%">Niveau</th><th>Ce qu'on construit (un seul changement à la fois)</th></tr>
+  <tr><td><b>0 · VAE conditionnel</b></td><td>la référence : encodeur/décodeur convolutifs, la classe en entrée. Perte (reconstruction + KL) écrite à la main.</td></tr>
+  <tr><td><b>1 · GAN conditionnel</b></td><td>même données, même taille. Suivi des pertes G/D et de l'effondrement de mode (nombre de classes couvertes).</td></tr>
+  <tr><td><b>2 · DDPM conditionnel + CFG</b></td><td>petit U-Net, guidance sans classifieur ; comparaison <b>DDPM vs DDIM</b> selon le nombre d'étapes (10, 50, 250, 1 000).</td></tr>
+  <tr><td><b>3 · Extension</b></td><td>voir partie 6.</td></tr>
+</table>
+<p style="margin-top:4px"><b>Protocole commun, fixé avant le niveau 1 :</b> 1 000 images générées par niveau (100 par classe) avec la liste de graines 0 à 999 ;
+un <b>classifieur CNN entraîné une seule fois</b> sur les vraies images juge tous les niveaux ; chaque essai est une ligne de <code>results.csv</code> (graine, date, durée).
+<b>Métriques :</b> précision du classifieur (globale et par classe), couverture et diversité, <b>KID</b> (torchmetrics, plus stable que le FID sur 1 000 images),
+test humain à l'aveugle (10 personnes au moins), temps d'entraînement et temps pour 100 images.
+<b>Écrit sans framework :</b> le planning de bruit, l'échantillonneur DDIM et la perte du VAE. Tout tourne sur CPU, sans API payante.</p>
+
+<h2>5. Critère de réussite visé</h2>
+<div class="goal">
+<ul>
+  <li><b>Critère principal :</b> au niveau 2, le classifieur reconnaît la bonne classe sur <b>au moins 85 %</b> des 1 000 images générées
+  (le VAE de référence devrait se situer autour de 70 %), avec <b>au moins 60 %</b> sur la classe « chemise ».</li>
+  <li><b>Critères secondaires :</b> KID du niveau 2 au moins <b>2 fois plus petit</b> que celui du VAE ; au test à l'aveugle,
+  au moins <b>30 %</b> des images de diffusion jugées « réelles » ; chaque entraînement <b>≤ 30 min</b> sur un portable.</li>
+</ul>
+</div>
+
+<h2>6. Extension envisagée au niveau 3 : diffusion latente sur le VAE du niveau 0</h2>
+<p>On réutilise l'encodeur du VAE pour passer chaque image dans son espace latent, puis on entraîne la même diffusion conditionnelle + CFG
+<b>dans cet espace</b> au lieu des pixels ; le décodeur du VAE ramène les échantillons en images. Seul l'espace change par rapport au niveau 2.
+<b>Question mesurée :</b> combien de temps gagne-t-on (entraînement et 100 images) et combien de qualité perd-on (précision, KID) ?</p>
+
+</body>
+</html>

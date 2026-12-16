@@ -1,0 +1,16 @@
+a,b,ecart_points,p,p_holm
+niveau0_vae,50 %,-10.0,0.1484,0.2969
+niveau1_gan_R1,50 %,-21.0,0.0156,0.0781
+niveau2_ddim50_w2,50 %,-13.0,0.0234,0.0938
+niveau3_ddim50_w2,50 %,-11.0,0.0859,0.2578
+niveau3long_ddim50_w2,50 %,1.0,1.0,1.0
+niveau0_vae,niveau1_gan_R1,11.0,0.0156,0.1562
+niveau0_vae,niveau2_ddim50_w2,3.0,0.6875,1.0
+niveau0_vae,niveau3_ddim50_w2,1.0,1.0,1.0
+niveau0_vae,niveau3long_ddim50_w2,-11.0,0.2441,1.0
+niveau1_gan_R1,niveau2_ddim50_w2,-8.0,0.2227,1.0
+niveau1_gan_R1,niveau3_ddim50_w2,-10.0,0.0312,0.2812
+niveau1_gan_R1,niveau3long_ddim50_w2,-22.0,0.0312,0.2812
+niveau2_ddim50_w2,niveau3_ddim50_w2,-2.0,0.8281,1.0
+niveau2_ddim50_w2,niveau3long_ddim50_w2,-14.0,0.1406,0.9844
+niveau3_ddim50_w2,niveau3long_ddim50_w2,-12.0,0.1719,1.0

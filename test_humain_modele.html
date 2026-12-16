@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vraie ou générée ?</title>
+<meta name="claude:search" content="Test à l'aveugle en français : on voit 50 paires de petites images de vêtements en noir et blanc, et pour chaque paire on choisit laquelle est la vraie image du jeu de données, l'autre ayant été générée par une IA. À la fin, la page donne un code à renvoyer. Sorte de quiz ou de test de Turing visuel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#141313);--ink:light-dark(#151414,#f2efe9);--doux:light-dark(#5d5853,#b5aea6);--ligne:light-dark(#d9d3ca,#34312e);--rose:#ff3d7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:8px 0 14px;font-weight:800}
+h2{font-size:22px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+.petit{font-size:14px;color:var(--doux)}
+.ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 6px;max-width:520px}
+img{width:100%;display:block;background:#000;border-radius:8px}
+.choix{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;align-items:center}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--rose);border-color:var(--rose);color:#fff;font-size:18px;padding:12px 28px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.haut{display:flex;align-items:center;gap:12px;font-weight:600}
+.barre{flex:1;height:8px;border-radius:9px;background:var(--ligne);overflow:hidden}
+.barre i{display:block;height:100%;background:var(--rose);width:0}
+.question{font-size:clamp(22px,4.5vw,30px);font-weight:800;text-align:center;margin:18px 0 12px}
+.paire{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,24px);max-width:min(100%,640px,95vh);margin:0 auto}
+.paire button{padding:0;border-radius:14px;border:3px solid transparent;background:none;overflow:hidden}
+.paire button:hover{border-color:var(--rose)}
+.paire img{border-radius:10px}
+.paire span{display:block;padding:8px 0 4px;font-size:18px}
+.code{font:600 15px/1.4 ui-monospace,Consolas,monospace;width:100%;padding:14px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);resize:none;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="accueil">
+  <h1>Laquelle est la vraie ?</h1>
+  <p>Tu vas voir <b>50 paires de petites images de vêtements</b>. Dans chaque paire, une image est une vraie image d'un jeu de données de photos de vêtements, l'autre a été fabriquée par une IA. Clique sur celle qui te semble <b>vraie</b>.</p>
+  <p>Les vraies images sont minuscules (28 × 28 pixels) et en noir et blanc : elles sont floues elles aussi. Voici 5 vraies images pour te faire l'œil :</p>
+  <div class="ex" id="exemples"></div>
+  <p class="petit">T-shirt, pull, sandale, basket, sac.</p>
+  <h2>Avant de commencer</h2>
+  <p>As-tu déjà vu le jeu de données Fashion-MNIST (par exemple en cours d'IA) ?</p>
+  <div class="choix" id="fm">
+    <button type="button" data-v="o" aria-pressed="false">Oui</button>
+    <button type="button" data-v="n" aria-pressed="false">Non</button>
+  </div>
+  <p class="petit">Environ 3 minutes. Si tu hésites, choisis à l'instinct : il n'y a pas de chrono et on ne peut pas revenir en arrière. Aucun nom n'est demandé.</p>
+  <button type="button" class="go" id="commencer" disabled>Commencer</button>
+</section>
+
+<section id="test" hidden>
+  <div class="haut"><span id="compte">1 / 50</span><div class="barre"><i id="avance"></i></div></div>
+  <p class="question">Laquelle est la vraie ?</p>
+  <div class="paire">
+    <button type="button" data-cote="0"><img id="g" alt="Image de gauche"><span>Celle-ci</span></button>
+    <button type="button" data-cote="1"><img id="d" alt="Image de droite"><span>Celle-ci</span></button>
+  </div>
+  <p class="petit" style="text-align:center;margin-top:14px">Au clavier : flèche gauche ou flèche droite.</p>
+</section>
+
+<section id="fin" hidden>
+  <h1>Merci !</h1>
+  <p>Dernière étape : <b>copie ce code et envoie-le</b> à la personne qui t'a transmis le test (SMS, WhatsApp, mail…). Sans lui, tes réponses sont perdues.</p>
+  <textarea class="code" id="code" rows="2" readonly></textarea>
+  <div class="choix"><button type="button" class="go" id="copier">Copier le code</button></div>
+  <p class="petit" id="copie" aria-live="polite"></p>
+  <p class="petit">On ne montre pas ton score ici pour ne pas donner les réponses à ceux qui passeront le test après toi.</p>
+  <p class="petit">Quelqu'un d'autre veut passer le test sur cet appareil ? <button type="button" id="autre">Nouvelle personne</button></p>
+</section>
+</main>
+<script>
+{
+const PAIRES = /*PAIRES*/[];
+const EXEMPLES = /*EXEMPLES*/[];
+const N = PAIRES.length, CLE = "laquelle-est-la-vraie-v1";
+const $ = id => document.getElementById(id);
+let s = null;
+try { s = JSON.parse(localStorage.getItem(CLE)); } catch (e) {}
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} };
+
+$("exemples").innerHTML = EXEMPLES.map(u => `<img src="${u}" alt="Vraie image d'exemple">`).join("");
+
+function melanger() {
+  const o = [...Array(N).keys()];
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
+function montrer(id) { for (const x of ["accueil", "test", "fin"]) $(x).hidden = x !== id; }
+function suivante() {
+  const k = s.reps.length;
+  if (k >= N) return finir();
+  const p = PAIRES[s.ordre[k]], inv = s.cotes[k];
+  $("g").src = p[inv]; $("d").src = p[1 - inv];
+  $("compte").textContent = `${k + 1} / ${N}`;
+  $("avance").style.width = `${100 * k / N}%`;
+}
+function finir() {
+  // pour chaque paire (rangée par numéro), 1 bit : quelle image du fichier a été choisie
+  const bits = Array(N).fill(0);
+  s.ordre.forEach((num, k) => { bits[num] = s.reps[k]; });
+  let hex = "";
+  for (let i = 0; i < N; i += 4) hex += parseInt(bits.slice(i, i + 4).join("").padEnd(4, "0"), 2).toString(16);
+  const corps = `HP1-${s.id}-${s.fm}-${hex}`;
+  let somme = 0; for (const ch of corps) somme += ch.charCodeAt(0);
+  $("code").value = `${corps}-${(somme % 1296).toString(36).padStart(2, "0")}`;
+  montrer("fin");
+}
+function choisir(cote) {
+  if (!s || s.reps.length >= N) return;
+  s.reps.push(cote ^ s.cotes[s.reps.length]); garder(); suivante();
+}
+
+$("fm").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const x of $("fm").children) x.setAttribute("aria-pressed", x === b);
+  $("commencer").disabled = false; $("commencer").dataset.fm = b.dataset.v;
+});
+$("commencer").addEventListener("click", () => {
+  s = { id: Math.random().toString(36).slice(2, 6).padEnd(4, "0"), fm: $("commencer").dataset.fm,
+        ordre: melanger(), cotes: Array.from({ length: N }, () => Math.random() < 0.5 ? 1 : 0), reps: [] };
+  garder(); montrer("test"); suivante(); scrollTo(0, 0);
+});
+document.querySelector(".paire").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) choisir(+b.dataset.cote);
+});
+document.addEventListener("keydown", e => {
+  if ($("test").hidden) return;
+  if (e.key === "ArrowLeft") choisir(0);
+  if (e.key === "ArrowRight") choisir(1);
+});
+$("copier").addEventListener("click", async () => {
+  $("code").select();
+  try { await navigator.clipboard.writeText($("code").value); $("copie").textContent = "Code copié. Il ne reste qu'à le coller dans un message."; }
+  catch (e) { $("copie").textContent = "La copie automatique ne marche pas ici : le code est sélectionné, copie-le à la main."; }
+});
+$("autre").addEventListener("click", () => {
+  s = null; try { localStorage.removeItem(CLE); } catch (e) {}
+  for (const x of $("fm").children) x.setAttribute("aria-pressed", false);
+  $("commencer").disabled = true; $("copie").textContent = ""; montrer("accueil"); scrollTo(0, 0);
+});
+
+if (s && s.ordre && s.ordre.length === N) { if (s.reps.length >= N) finir(); else { montrer("test"); suivante(); } }
+}
+</script>
+</body>
+</html>
