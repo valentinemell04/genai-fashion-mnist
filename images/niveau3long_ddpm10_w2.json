@@ -1,0 +1,9 @@
+{
+  "graine": 0,
+  "iterations": 60000,
+  "entrainement_s": 3490.2,
+  "temps_100_images_s": 0.091,
+  "methode": "ddpm",
+  "etapes": 10,
+  "w": 2.0
+}

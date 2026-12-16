@@ -1,0 +1,9 @@
+{
+  "graine": 0,
+  "iterations": 2000,
+  "entrainement_s": 70.7,
+  "temps_100_images_s": 0.35,
+  "methode": "ddim",
+  "etapes": 50,
+  "w": 0.0
+}
