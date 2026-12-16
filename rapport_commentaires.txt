@@ -1,0 +1,20 @@
+niveau0_vae/402|Col montant effacé, aucun bouton : sans détails, un manteau est un pull.
+niveau0_vae/600|Pareil : le flou a mangé les boutons et le col de la chemise.
+niveau0_vae/500|On dirait une moyenne de plusieurs sandales. Il reste une tache avec un talon.
+niveau0_vae/504|Image correcte pour nous (une tong) : c'est plutôt le juge qui se trompe.
+niveau0_vae/306|Robe droite à manches courtes : même nous, on hésite.
+niveau1_gan_R1/201|Forme de pull, mais la trame en damier est lue comme du tissu de chemise.
+niveau1_gan_R1/202|Des rayures sorties de nulle part ressemblent à une ouverture de manteau.
+niveau1_gan_R1/2|Une manche a disparu : il reste un tube, donc une robe.
+niveau1_gan_R1/700|Le damier troue la basket, et une chaussure trouée est une sandale.
+niveau1_gan_R1/5|Moitié gauche lisse, moitié droite en damier : deux vêtements en un.
+niveau2_ddim50_w2/600|La plus ambiguë : bonne forme, mais pas de boutonnage visible.
+niveau2_ddim50_w2/203|Pull crédible. Erreur légère, entre deux classes très proches.
+niveau2_ddim50_w2/637|Du bruit reste sur le côté droit et fait penser à une matière épaisse.
+niveau2_ddim50_w2/49|Image saturée en blanc, manche gauche cassée : un gros bloc, donc un sac.
+niveau2_ddim50_w2/51|Encore du blanc saturé, avec un trou dans le tissu.
+niveau3_ddim50_w2/701|Moitié basket, moitié bottine, avec un morceau qui flotte à gauche.
+niveau3_ddim50_w2/306|Même graine et même erreur que le VAE : les deux partent du même bruit.
+niveau3_ddim50_w2/500|La sandale est coupée en deux, il manque tout le milieu.
+niveau3_ddim50_w2/202|Ce n'est plus un vêtement : le code généré est sans doute loin des vrais codes.
+niveau3_ddim50_w2/200|Pull évasé avec une tache sombre au milieu, comme deux pulls superposés.

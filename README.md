@@ -28,3 +28,12 @@ Sous Windows, si les accents posent problème : `set PYTHONUTF8=1` (cmd) ou `$en
 Les images générées (`images/*.npz`) et les modèles (`modeles/`) sont dans le dépôt : `python eval.py <essai>` recalcule sa ligne de `results.csv`. Fashion-MNIST et les poids d'Inception (KID) se téléchargent au premier lancement.
 
 Exception : les lignes `niveau3bug_*` gardent la trace du premier essai raté du niveau 3 (voir `PROTOCOLE.md`). Leurs images ont été remplacées, elles ne se recalculent donc pas.
+
+## Refaire le rapport
+
+```
+python figures_rapport.py    # figures du rapport et choix des erreurs montrées
+python rapport.py            # remplit rapport_modele.html avec les CSV -> rapport.html
+```
+
+Ouvrir ensuite `rapport.html` dans Chrome et l'imprimer en PDF.
