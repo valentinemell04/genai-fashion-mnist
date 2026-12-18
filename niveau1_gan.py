@@ -5,7 +5,8 @@ seule la façon de l'entraîner change.
     python niveau1_gan.py 0 sansSN      (variante : D sans normalisation spectrale)
     python niveau1_gan.py 0 Drapide     (variante : D apprend 4 fois plus vite)
     python niveau1_gan.py 0 mbstd       (variante : D voit l'écart-type du lot)
-    python niveau1_gan.py 0 R1          (variante : pénalité R1 sur le gradient de D)
+    python niveau1_gan.py 0 R1          (variante : pénalité R1 sur le gradient de D, force 10)
+    python niveau1_gan.py 0 R1g1        (même chose, force 1 ; R1g100 : force 100)
     python niveau1_gan.py 0 sansSN 5    (pilote de 5 époques, rien n'est enregistré)
 """
 import csv
@@ -65,7 +66,8 @@ def generer(G):
 if __name__ == "__main__":
     GRAINE = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     VARIANTE = sys.argv[2] if len(sys.argv) > 2 else ""
-    assert VARIANTE in ("", "sansSN", "Drapide", "mbstd", "R1")
+    assert VARIANTE in ("", "sansSN", "Drapide", "mbstd", "R1", "R1g1", "R1g100")
+    GAMMA = float(VARIANTE[3:]) if VARIANTE.startswith("R1g") else 10.0
     PILOTE = len(sys.argv) > 3
     EPOQUES = int(sys.argv[3]) if PILOTE else 30
     nom = "niveau1_gan" + (f"_{VARIANTE}" if VARIANTE else "") + (f"_graine{GRAINE}" if GRAINE else "")
@@ -86,11 +88,11 @@ if __name__ == "__main__":
             # 1) le discriminateur : vrai -> 1, faux -> 0
             dv, df = D(vrai, c), D(faux.detach(), c)
             perteD = F.softplus(-dv).mean() + F.softplus(df).mean()
-            if VARIANTE == "R1" and k % 4 == 0:
+            if VARIANTE.startswith("R1") and k % 4 == 0:
                 # R1 : D doit varier doucement autour des vraies images (x4 car appliquée un lot sur 4)
                 v = vrai.clone().requires_grad_(True)
                 grad, = torch.autograd.grad(D(v, c).sum(), v, create_graph=True)
-                perteD = perteD + 4 * 10 / 2 * grad.pow(2).sum((1, 2, 3)).mean()
+                perteD = perteD + 4 * GAMMA / 2 * grad.pow(2).sum((1, 2, 3)).mean()
             optD.zero_grad(); perteD.backward(); optD.step()
             # 2) le générateur : faire dire « vrai » au discriminateur (version non saturante)
             perteG = F.softplus(-D(faux, c)).mean()

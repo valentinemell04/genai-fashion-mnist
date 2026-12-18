@@ -16,6 +16,8 @@ sh lancer_niveau3.sh        # niveau 3 : diffusion latente, 71 s + 9 variantes +
 sh lancer_niveau3_long.sh   # variante du niveau 3 : 60 000 itérations (58 min mesurées) + 4 variantes + mesures
 sh lancer_graine1.sh        # deuxième graine d'entraînement des 4 niveaux, environ 2 h
 python plafond_vae.py && python eval.py reel_bis niveau3_plafond   # plafond du niveau 3 : vraies images passées dans le VAE
+sh lancer_ameliorations.sh  # niveau 3 long graine 1, GAN avec R1 de force 1 et 100, KID du juge (environ 2 h 30)
+python kid_juge.py          # KID dans l'espace du juge -> kid_juge.csv
 python copies.py            # les modèles recopient-ils l'entraînement ? -> copies.csv, figures/copies.png
 python preparer_test_humain.py   # test humain : fabrique test_humain/test.html (50 paires vraie / générée, clé dans cles.csv)
 python eval.py test_humain       # dépouille les codes collés dans test_humain/reponses.txt

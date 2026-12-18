@@ -1,0 +1,14 @@
+essai,kid_juge,kid_juge_ecart
+reel,-2.87,3.11
+niveau0_vae,109.65,13.73
+niveau1_gan_R1,119.26,13.22
+niveau1_gan_R1g1,173.09,14.76
+niveau1_gan_R1g100,130.75,13.57
+niveau2_ddim50_w2,13.33,5.08
+niveau3_ddim50_w2,98.71,12.03
+niveau3long_ddim50_w2,55.35,9.04
+niveau0_vae_graine1,104.87,13.91
+niveau1_gan_R1_graine1,155.49,15.2
+niveau2_ddim50_w2_graine1,17.95,5.08
+niveau3_ddim50_w2_graine1,84.35,10.92
+niveau3long_ddim50_w2_graine1,49.71,9.37
