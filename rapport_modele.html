@@ -19,11 +19,11 @@ td{border-bottom:1px solid #d6dde5;padding:2.5px 5px}
 .plus{color:#166534;font-weight:600}.moins{color:#b42318;font-weight:600}
 .leg{font-size:8pt;color:#4b5563;margin:1px 0 5px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-img.large{width:100%;display:block}
+img.large{width:90%;display:block;margin:0 auto}
 small{font-size:7.4pt}
 .errs{break-inside:avoid;display:grid;grid-template-columns:repeat(5,1fr);gap:4px 8px}
 .niv{grid-column:1/-1;font-weight:700;font-size:8.8pt;color:#111827;border-bottom:1px solid #d6dde5;margin-top:2px}
-.err{display:grid;grid-template-columns:50px 1fr;gap:6px;font-size:7.9pt;line-height:1.22;break-inside:avoid}
+.err{display:grid;grid-template-columns:50px 1fr;gap:6px;font-size:7.6pt;line-height:1.2;break-inside:avoid}
 .err img{width:50px;height:50px;image-rendering:pixelated}.err p{margin:0}
 .t1 td:first-child{white-space:nowrap}.t1 td,.t1 th{padding-left:3px;padding-right:4px}
 .obj td{white-space:nowrap}.bloc{break-inside:avoid}tr,li{break-inside:avoid}p{orphans:2;widows:2}
@@ -74,7 +74,7 @@ a{color:#b5306b}
 <p>On obtient ce que le cours annonçait : des images floues mais reconnaissables. Quand plusieurs images sont possibles, le décodeur en fait la moyenne. Le flou efface surtout les petits détails, et la chemise tombe à 49 %.</p>
 <h3>Niveau 1 : l'effondrement de mode, en vrai</h3>
 <p>Notre premier GAN a fait exactement ce que montre le cours 2 : des bruits différents donnaient presque la même image. Diversité : {{v:niveau1_gan}}. Pour quatre classes, le juge se trompait presque 100 fois sur 100.</p>
-<p>On a d'abord cru que le discriminateur était trop faible. On l'a renforcé de deux façons, et ça n'a rien changé : <b>notre hypothèse était fausse</b>. C'est une pénalité qui le calme (R1) qui a marché : la diversité remonte à {{v:niveau1_gan_R1}}. Mais les images gardent une trame en damier, et le KID reste le pire de tous. <b>Le GAN n'apporte donc rien par rapport au VAE ici</b>.</p>
+<p>On a d'abord cru que le discriminateur était trop faible. On l'a renforcé de deux façons, et ça n'a rien changé : <b>notre hypothèse était fausse</b>. C'est une pénalité qui le calme (R1) qui a marché : la diversité remonte à {{v:niveau1_gan_R1}}. Mais les images gardent une trame en damier, et le KID reste le pire de tous. On a aussi essayé une pénalité dix fois plus faible et dix fois plus forte : {{p:niveau1_gan_R1g1}} et {{p:niveau1_gan_R1g100}}, jamais mieux que le VAE. <b>Le GAN n'apporte donc rien par rapport au VAE ici</b>.</p>
 </div><div>
 <h3>Combien d'images gagnées ou perdues ?</h3>
 <table class="num"><tr><th>D'un niveau à l'autre, mêmes graines</th><th>Améliorées</th><th>Dégradées</th></tr>
@@ -85,6 +85,12 @@ a{color:#b5306b}
 </div></div>
 
 <p><b>L'effet du guidage.</b> Sans guidage (w = 0), la précision tombe à {{p:niveau2_ddim50_w0}} mais la diversité monte à {{v:niveau2_ddim50_w0}}. Avec w = 4, on a {{p:niveau2_ddim50_w4}} de précision et {{v:niveau2_ddim50_w4}} de diversité. C'est le compromis vu en cours : un guidage plus fort réduit la variété (cours 3). <small>(Notre w = 0 correspond au w = 1 du cours, donc notre w = 2 à son w = 3.)</small></p>
+<div class="bloc"><h3>Nos objectifs sont-ils atteints ?</h3>
+<table class="obj"><tr><th>Objectif (niveau 2)</th><th>Résultat</th><th style="width:16%">Atteint ?</th></tr>
+<tr><td>Précision d'au moins 85 %, et 60 % sur la chemise</td><td>{{p:niveau2_ddim50_w2}} et 88 %</td><td class="plus">Oui</td></tr>
+<tr><td>KID deux fois plus petit que celui du VAE</td><td>{{k:niveau2_ddim50_w2}} contre {{k:niveau0_vae}} (graine 1 : 0,037 contre 0,034)</td><td class="moins">Non</td></tr>
+<tr><td>Entraînement de 30 minutes maximum</td><td>{{d:niveau2_ddim50_w2}}, puis 33 min 19 avec la graine 1</td><td class="moins">Non</td></tr>
+<tr><td>30 % des images de diffusion jugées « réelles »</td><td>37 %, mais avec un test en paires, différent de celui prévu</td><td>Pas comparable</td></tr></table></div>
 <div class="bloc"><h3>DDPM ou DDIM, et combien d'étapes ?</h3>
 <div class="duo"><div>
 <table class="num"><tr><th rowspan="2">Méthode et étapes</th><th colspan="3" style="text-align:center">Niveau 2</th><th colspan="2" style="text-align:center">Niveau 3</th></tr>
@@ -98,36 +104,32 @@ a{color:#b5306b}
 </div></div></div>
 
 <h3>Niveau 3 : 38 fois plus rapide, mais limité par le VAE</h3>
-<p>Avec les mêmes 2 000 itérations, la diffusion latente s'entraîne en {{d:niveau3_ddim50_w2}} et génère 100 images en {{t:niveau3_ddim50_w2}}. Mais la précision chute à {{p:niveau3_ddim50_w2}}, <b>moins bien que le VAE seul</b>. DDPM rattrape une bonne partie du retard ({{p:niveau3_ddpm50_w2}} avec 50 étapes), mais le réseau manquait surtout d'entraînement. On a donc testé une version longue, avec 30 fois plus d'itérations : elle monte à {{p:niveau3long_ddim50_w2}}, avec un meilleur KID que le niveau 2 ({{k:niveau3long_ddim50_w2}} contre {{k:niveau2_ddim50_w2}}).</p>
+<p>Avec les mêmes 2 000 itérations, la diffusion latente s'entraîne en {{d:niveau3_ddim50_w2}} et génère 100 images en {{t:niveau3_ddim50_w2}}. Mais la précision chute à {{p:niveau3_ddim50_w2}}, <b>moins bien que le VAE seul</b>. DDPM rattrape une bonne partie du retard ({{p:niveau3_ddpm50_w2}} avec 50 étapes), mais le réseau manquait surtout d'entraînement. On a donc testé une version longue, avec 30 fois plus d'itérations : elle monte à {{p:niveau3long_ddim50_w2}}, avec un meilleur KID que le niveau 2 ({{k:niveau3long_ddim50_w2}} contre {{k:niveau2_ddim50_w2}}), mais pas avec le KID du juge (plus bas).</p>
 <p>Pourquoi pas plus ? On a fait passer de vraies images dans le VAE, sans aucune diffusion : elles obtiennent {{p:niveau3_plafond}} et un KID de {{k:niveau3_plafond}}, contre {{p:reel_bis}} avant le passage. <b>Le niveau 3 long est donc presque au maximum de ce que son VAE permet.</b> Le cours prévenait que compresser fait gagner du temps mais peut perdre des détails (cours 3). Pour progresser, il faudrait un meilleur VAE, pas plus de diffusion.</p>
 
 <h3>Ce que voient les humains</h3>
 <p>10 personnes ont jugé 50 paires chacune. Elles ont trouvé la vraie image dans <b>60,8 %</b> des cas : mieux que le hasard (p = 0,018), mais de peu. Le GAN trompe le moins (29 %) et le niveau 3 long le plus (51 %). Avec si peu de personnes, <b>aucun écart entre deux générateurs n'est statistiquement sûr</b>. On retient quand même une chose : le niveau 2, meilleur pour le juge, ne trompe que 37 % du temps. Être reconnaissable et avoir l'air vrai, ce n'est pas pareil.</p>
 
-<h3>Deux vérifications</h3>
-<p><b>Est-ce que nos modèles recopient l'entraînement ?</b> On a cherché, pour chaque image générée, sa plus proche voisine parmi les images d'entraînement. On n'a trouvé aucun signe de copie : {{copie:niveau2_ddim50_w2}} d'images suspectes au niveau 2 et {{copie:niveau3long_ddim50_w2}} au niveau 3 long, contre 5 % pour de vraies images jamais vues. La mesure repère bien 99,9 % des fausses copies qu'on a fabriquées pour la tester.</p>
-<p><b>Est-ce que nos résultats tiennent avec un autre entraînement ?</b> On a tout réentraîné avec une deuxième graine. Pour la précision, le niveau 2 reste premier (95,7 %) et le niveau 3 court reste dernier (62,4 %), derrière le VAE (81,0 %). Le GAN descend à 64,8 % : il varie beaucoup d'un entraînement à l'autre, mais il ne bat toujours pas le VAE. <b>Par contre, l'avantage du niveau 2 sur le VAE pour le KID ne tient pas</b> : avec la graine 1, c'est le VAE qui est un peu meilleur (0,034 contre 0,037).</p>
+<h3>Trois vérifications</h3>
+<p><b>Est-ce que nos modèles recopient l'entraînement ?</b> On a cherché, pour chaque image générée, sa plus proche voisine parmi les images d'entraînement. On n'a trouvé aucun signe de copie : {{copie:niveau2_ddim50_w2}} d'images suspectes au niveau 2 et {{copie:niveau3long_ddim50_w2}} au niveau 3 long, contre 5 % pour de vraies images jamais vues. La mesure repère 99,9 % des fausses copies faites pour la tester.</p>
+<p><b>Est-ce que nos résultats tiennent avec un autre entraînement ?</b> On a tout réentraîné avec une deuxième graine. Pour la précision, le niveau 2 reste premier (95,7 %) et le niveau 3 court reste dernier (62,4 %), derrière le VAE (81,0 %). Le GAN descend à 64,8 % : il varie beaucoup, mais ne bat toujours pas le VAE. <b>Par contre, l'avantage du niveau 2 sur le VAE pour le KID ne tient pas</b> : avec la graine 1, c'est le VAE qui est un peu meilleur (0,034 contre 0,037). La version longue du niveau 3 confirme ses résultats : {{p:niveau3long_ddim50_w2_graine1}} et un KID de {{k:niveau3long_ddim50_w2_graine1}}.</p>
+<p><b>Est-ce que le KID est fiable ici ?</b> Le KID habituel utilise un réseau entraîné sur des photos en couleur. On l'a refait avec notre juge, qui connaît ces vêtements (l'échelle change, seul l'ordre compte). Les deux graines donnent le même ordre : vraies images ≈ 0, niveau 2 (13 et 18), niveau 3 long (55 et 50), niveau 3 court (99 et 84), VAE (110 et 105), GAN (119 et 155). <b>Le niveau 2 est donc de loin le plus proche des vraies images</b>, ce que le KID habituel ne montrait pas. Mais ce juge sert aussi à la précision : la mesure n'est pas indépendante.</p>
 
-<h3>Nos objectifs sont-ils atteints ?</h3>
-<table class="obj"><tr><th>Objectif (niveau 2)</th><th>Résultat</th><th style="width:16%">Atteint ?</th></tr>
-<tr><td>Précision d'au moins 85 %, et 60 % sur la chemise</td><td>{{p:niveau2_ddim50_w2}} et 88 %</td><td class="plus">Oui</td></tr>
-<tr><td>KID deux fois plus petit que celui du VAE</td><td>{{k:niveau2_ddim50_w2}} contre {{k:niveau0_vae}} (graine 1 : 0,037 contre 0,034)</td><td class="moins">Non</td></tr>
-<tr><td>Entraînement de 30 minutes maximum</td><td>{{d:niveau2_ddim50_w2}}, puis 33 min 19 avec la graine 1</td><td class="moins">Non</td></tr>
-<tr><td>30 % des images de diffusion jugées « réelles »</td><td>37 %, mais avec un test en paires, différent de celui prévu</td><td>Pas comparable</td></tr></table>
+
 
 <h2>4. L'analyse d'erreurs</h2>
 <p>Pour ne pas choisir les exemples qui nous arrangent, on a suivi une règle : les 5 confusions les plus fréquentes de chaque niveau et, pour chacune, la première graine concernée. Le nombre entre parenthèses est le nombre de cas.</p>
 {{ERREURS}}
-<p style="margin-top:6px"><b>Ce qu'on en retient.</b> Chaque niveau a sa façon de se tromper : le VAE <b>efface</b>, le GAN <b>abîme la matière</b>, la diffusion <b>sature et casse les bords</b>, et la diffusion latente <b>mélange deux vêtements</b>. Les confusions touchent surtout pull, chemise et manteau, que le juge confond déjà sur de vraies images. Une partie des erreurs vient donc de lui, pas du générateur.</p>
+<p style="margin-top:6px"><b>Ce qu'on en retient.</b> Chaque niveau a sa façon de se tromper : le VAE <b>efface</b>, le GAN <b>abîme la matière</b>, la diffusion <b>sature et casse les bords</b>, et la diffusion latente <b>mélange deux vêtements</b>. Les confusions touchent surtout pull, chemise et manteau, que le juge confond déjà sur de vraies images. Une partie des erreurs vient donc du juge.</p>
 <p><b>Notre plus grosse erreur était un bug.</b> Le premier niveau 3 donnait des taches blanches et 11 % de précision, soit le hasard. La formule qui estime l'image propre divise par √ᾱ (cours 3), presque nul à la première étape : une petite erreur du réseau était multipliée par 20 000. Au niveau 2, on bornait les pixels entre −1 et 1, mais on avait oublié de le faire sur les codes latents. Une fois corrigé, on est passé à {{p:niveau3_ddim50_w2}}. On a gardé les essais ratés dans <code>results.csv</code> (<code>niveau3bug</code>).</p>
 
 <h2>5. Les limites</h2>
 <ul>
-<li><b>Deux entraînements par niveau, c'est peu.</b> Le GAN perd 13 points d'une graine à l'autre, et la version longue du niveau 3 n'a été entraînée qu'une fois.</li>
-<li><b>On a dépassé les 30 minutes</b> pour le niveau 2 et surtout pour le niveau 3 long ({{d:niveau3long_ddim50_w2}}). Les temps varient aussi beaucoup selon ce que fait le PC, donc on ne commente que les gros écarts.</li>
+<li><b>Deux entraînements par niveau, c'est peu.</b> Le GAN perd 13 points d'une graine à l'autre.</li>
+<li><b>On a dépassé les 30 minutes</b> pour le niveau 2 et surtout pour le niveau 3 long ({{d:niveau3long_ddim50_w2}}). Les temps varient aussi selon ce que fait le PC.</li>
 <li><b>Le test humain est petit :</b> 10 personnes et 10 images par générateur. Une seule personne connaissait déjà Fashion-MNIST. On a regardé les scores au fur et à mesure, et le calcul statistique a été ajouté après.</li>
-<li><b>Nos mesures sont imparfaites.</b> Le juge se trompe déjà sur 8 % des vraies images, et le KID utilise un réseau entraîné sur des photos en couleur, pas sur de petits vêtements en noir et blanc.</li>
-<li><b>Nos conclusions valent pour des petits modèles et de petites images.</b> Un GAN mieux réglé pourrait passer devant le VAE.</li>
+<li><b>Nos mesures sont imparfaites.</b> Le juge se trompe déjà sur 8 % des vraies images, et les deux KID ne classent pas pareil le niveau 2 et le niveau 3 long.</li>
+<li><b>Nos conclusions valent pour des petits modèles et de petites images.</b> On n'a essayé que trois forces de pénalité pour le GAN : un autre réglage pourrait passer devant le VAE.</li>
 </ul>
 
 <h2>6. L'usage des assistants IA</h2>
