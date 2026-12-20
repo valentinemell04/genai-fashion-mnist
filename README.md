@@ -39,3 +39,7 @@ python rapport.py            # remplit rapport_modele.html avec les CSV -> rappo
 ```
 
 Ouvrir ensuite `rapport.html` dans Chrome et l'imprimer en PDF.
+
+## Vidéo
+
+`video_GenAI_Mellone_Jouini.mp4` (4 min 23) : démo en direct de chaque niveau sur les mêmes exemples (`python demo.py`), puis lecture commentée du tableau des résultats.
