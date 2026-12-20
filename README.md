@@ -38,7 +38,7 @@ python figures_rapport.py    # figures du rapport et choix des erreurs montrées
 python rapport.py            # remplit rapport_modele.html avec les CSV -> rapport.html
 ```
 
-Ouvrir ensuite `rapport.html` dans Chrome et l'imprimer en PDF.
+Le rapport rendu est `Rapport_Mellone_Valentine_Jouini_Adam.pdf` (4 pages). Il vient de `Rapport_final_Mellone_Valentine_Jouini_Adam.docx` : `python rapport_word.py` refait une version Word depuis `rapport.html`, qu'on a ensuite relue et retouchée dans Word.
 
 ## Vidéo
 
